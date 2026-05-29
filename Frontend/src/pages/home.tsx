@@ -7,22 +7,34 @@ import {
 import type { ShortenRequest } from "../core/interfaces";
 import { useNavigate } from "react-router-dom";
 
+type UserUrl = {
+  id?: string | number;
+  shortCode: string;
+  originalUrl: string;
+  shortUrl?: string;
+  accessCount?: number;
+  createdAt?: string | Date;
+};
+
 function Home() {
-  const [userUrls, setUserUrls] = useState([]);
+  const [userUrls, setUserUrls] = useState<UserUrl[]>([]);
   const [username, setUsername] = useState("");
   const [originalUrl, setOriginalUrl] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
-    const name = localStorage.getItem("username");
-    if (!name) return;
-    setUsername(name);
-    async function fetchUserUrls() {
-      const urls = await getUserUrlsService(name);
+    const storedUsername = localStorage.getItem("username");
+    if (!storedUsername) return;
+
+    setUsername(storedUsername);
+
+    async function fetchUserUrls(username: string) {
+      const urls = await getUserUrlsService(username);
       setUserUrls(Array.isArray(urls) ? urls : []);
       console.log("Fetched user URLs:", urls);
     }
-    fetchUserUrls();
+
+    void fetchUserUrls(storedUsername);
   }, []);
 
   const handleCreateShortUrl = (e: React.FormEvent<HTMLFormElement>) => {
@@ -38,7 +50,7 @@ function Home() {
 
     createUrl().then((data) => {
       if (data) {
-        setUserUrls((current) => [...current, data]);
+        setUserUrls((current) => [...current, data as UserUrl]);
         setOriginalUrl("");
       }
     });
@@ -55,7 +67,7 @@ function Home() {
     async function deleteUrl(username: string, shortCode: string) {
       await deleteShortUrl(shortCode, username);
       setUserUrls((current) =>
-        current.filter((url: any) => url.shortCode !== shortCode),
+        current.filter((url) => url.shortCode !== shortCode),
       );
     }
     deleteUrl(username, shortCode);
@@ -63,7 +75,7 @@ function Home() {
 
   const handleLinkClick = (shortCode: string) => {
     setUserUrls((current) =>
-      current.map((url: any) =>
+      current.map((url) =>
         url.shortCode === shortCode
           ? { ...url, accessCount: (url.accessCount ?? 0) + 1 }
           : url,

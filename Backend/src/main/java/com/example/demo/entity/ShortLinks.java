@@ -21,7 +21,7 @@ public class ShortLinks {
     @JoinColumn(name = "user_id", nullable = false)
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     private User user;
-    @Column(nullable = false, length = 2048)
+    @Column(nullable = false, length = 2048, unique = true)
     private String originalUrl;
     @Column(unique = true, nullable = false)
     private String shortCode;

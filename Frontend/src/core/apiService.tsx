@@ -1,5 +1,5 @@
 import { baseUrl } from "../shared/backendConnect";
-import type { AuthRequest, AuthResponse, ShortenRequest } from "./interfaces";
+import type { AuthRequest, ShortenRequest } from "./interfaces";
 
 const readJsonSafely = async (response: Response) => {
   const text = await response.text();
